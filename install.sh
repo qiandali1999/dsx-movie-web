@@ -82,14 +82,14 @@ install_dependencies() {
             apt-get install -y python3 python3-pip python3-venv git curl wget
             ;;
 
-        centos|rhel|fedora)
+        centos|rhel|fedora|opencloudos|rocky|alma|anolis)
             print_info "安装Python3和相关工具..."
             yum install -y python3 python3-pip git curl wget
             ;;
 
         *)
             print_error "不支持的操作系统: $OS"
-            print_info "支持的系统: Ubuntu, Debian, CentOS, RHEL, Fedora"
+            print_info "支持的系统: Ubuntu, Debian, CentOS, RHEL, Fedora, OpenCloudOS, Rocky, Alma, Anolis"
             exit 1
             ;;
     esac
