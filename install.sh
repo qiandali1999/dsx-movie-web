@@ -98,9 +98,17 @@ install_dependencies() {
     PYTHON_VERSION=$(python3 --version 2>&1 | awk '{print $2}' | cut -d. -f1,2)
     print_success "Python版本: $(python3 --version)"
 
-    # 检查Python版本是否 >= 3.6
-    if [ "$(echo "$PYTHON_VERSION 3.6" | awk '{print ($1 >= $2)}')" -eq 0 ]; then
-        print_error "Python版本过低，需要 >= 3.6"
+    # 检查Python版本是否 >= 3.6（使用整数比较更可靠）
+    PYTHON_MAJOR=$(echo "$PYTHON_VERSION" | cut -d. -f1)
+    PYTHON_MINOR=$(echo "$PYTHON_VERSION" | cut -d. -f2)
+
+    if [ "$PYTHON_MAJOR" -lt 3 ]; then
+        print_error "Python版本过低，需要 >= 3.6，当前版本: $PYTHON_VERSION"
+        exit 1
+    fi
+
+    if [ "$PYTHON_MAJOR" -eq 3 ] && [ "$PYTHON_MINOR" -lt 6 ]; then
+        print_error "Python版本过低，需要 >= 3.6，当前版本: $PYTHON_VERSION"
         exit 1
     fi
 }
