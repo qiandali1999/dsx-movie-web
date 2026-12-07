@@ -46,7 +46,8 @@ def _seed(name):
 INDEX_HTML = r"""
 <!doctype html><html lang="zh"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>大师兄影视 · 网页版</title>
+<meta name="referrer" content="no-referrer">
+<title>钱大力影视 · 网页版</title>
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
 <style>
  /* 现代化UI设计 - 参考Netflix、Disney+ */
@@ -262,240 +263,306 @@ INDEX_HTML = r"""
    left:0;
    width:100%;
    height:100%;
-   background:rgba(0,0,0,0.98);
-   backdrop-filter:blur(30px);
+   background:#000;
    z-index:9999;
    overflow-y:auto;
-   animation:fadeIn 0.4s cubic-bezier(0.4,0,0.2,1);
+   animation:fadeIn 0.3s ease-out;
  }
  @keyframes fadeIn{
-   from{opacity:0;transform:scale(0.95)}
-   to{opacity:1;transform:scale(1)}
+   from{opacity:0}
+   to{opacity:1}
  }
- .dhead{
+
+ /* 播放页布局 - PC端左右分栏，移动端上下堆叠 */
+ .detail-layout{
    display:flex;
-   gap:32px;
-   padding:40px 32px;
-   background:linear-gradient(to bottom,rgba(26,26,26,0.95),rgba(10,10,10,0.95));
-   border-bottom:1px solid rgba(255,255,255,0.05);
-   max-width:1400px;
+   gap:0;
+   height:100%;
+   max-width:1920px;
    margin:0 auto;
  }
- .dhead img{
-   width:200px;
-   height:300px;
-   border-radius:var(--radius-lg);
-   object-fit:cover;
-   flex-shrink:0;
-   box-shadow:var(--shadow-xl);
-   border:1px solid rgba(255,255,255,0.08);
- }
- .dinfo{
+
+ /* 左侧播放器区域 */
+ .player-section{
    flex:1;
    display:flex;
    flex-direction:column;
-   justify-content:space-between;
+   background:#000;
+   min-width:0;
  }
- .dinfo h2{
-   font-size:32px;
-   font-weight:800;
-   background:linear-gradient(135deg,var(--text-primary),var(--accent-gold));
-   -webkit-background-clip:text;
-   -webkit-text-fill-color:transparent;
-   background-clip:text;
-   margin-bottom:16px;
-   letter-spacing:-0.5px;
+
+ /* 播放器容器 - 预留固定16:9比例 */
+ .video-container{
+   position:relative;
+   width:100%;
+   aspect-ratio:16/9;
+   background:#000;
+   display:flex;
+   align-items:center;
+   justify-content:center;
  }
- .dinfo p{
-   margin:8px 0;
-   font-size:14px;
-   color:var(--text-secondary);
-   line-height:1.8;
+ .video-container video{
+   width:100%;
+   height:100%;
+   object-fit:contain;
  }
- .dinfo p strong{
-   color:var(--text-primary);
+
+ /* 播放器下方信息区 */
+ .player-info{
+   padding:20px 32px;
+   background:#0a0a0a;
+   border-top:1px solid #222;
+ }
+ .player-info h2{
+   font-size:20px;
    font-weight:600;
-   margin-right:8px;
+   color:#fff;
+   margin-bottom:8px;
  }
- .play-controls{
+ .player-info p{
+   font-size:13px;
+   color:#999;
+   line-height:1.6;
+   margin:0;
+ }
+
+ /* 右侧选集区域 */
+ .episodes-section{
+   width:360px;
+   flex-shrink:0;
+   background:#0a0a0a;
+   border-left:1px solid #222;
    display:flex;
-   gap:12px;
-   margin-top:24px;
-   flex-wrap:wrap;
+   flex-direction:column;
+   overflow-y:auto;
  }
- .playbtn{
-   background:linear-gradient(135deg,#10b981,#059669);
-   padding:12px 24px;
-   font-size:15px;
-   font-weight:700;
- }
- .playbtn:hover{
-   box-shadow:0 6px 20px rgba(16,185,129,0.4);
- }
- .dtabs{
-   display:flex;
-   gap:8px;
-   padding:24px 32px;
-   border-bottom:1px solid rgba(255,255,255,0.05);
+
+ /* 播放源标签 */
+ .source-tabs{
+   padding:16px;
+   background:#0f0f0f;
+   border-bottom:1px solid #222;
    position:sticky;
    top:0;
-   background:rgba(10,10,10,0.98);
-   backdrop-filter:blur(20px);
-   z-index:98;
-   max-width:1400px;
-   margin:0 auto;
-   width:100%;
+   z-index:10;
  }
- .dtabs a{
-   color:var(--text-secondary);
-   text-decoration:none;
-   cursor:pointer;
-   padding:12px 24px;
-   border-radius:var(--radius-md);
-   transition:var(--transition);
-   font-size:15px;
+ .source-tabs-title{
+   font-size:12px;
+   color:#666;
+   margin-bottom:12px;
    font-weight:500;
  }
- .dtabs a:hover{
-   background:rgba(99,102,241,0.1);
-   color:var(--text-primary);
+ .source-tabs-list{
+   display:flex;
+   gap:8px;
+   flex-wrap:wrap;
  }
- .dtabs a.on{
-   color:var(--text-primary);
-   background:linear-gradient(135deg,var(--accent-primary),var(--accent-secondary));
+ .source-tab{
+   padding:8px 16px;
+   background:#1a1a1a;
+   border:1px solid #333;
+   border-radius:6px;
+   color:#999;
+   font-size:13px;
+   cursor:pointer;
+   transition:all 0.2s;
+   font-weight:500;
+ }
+ .source-tab:hover{
+   background:#222;
+   color:#fff;
+   border-color:#555;
+ }
+ .source-tab.active{
+   background:#ff6600;
+   color:#fff;
+   border-color:#ff6600;
    font-weight:600;
-   box-shadow:var(--shadow-md);
  }
- .box{
-   padding:32px;
-   max-width:1400px;
-   margin:0 auto;
+
+ /* 选集列表容器 */
+ .episodes-container{
+   flex:1;
+   overflow-y:auto;
+ }
+ .episodes-group{
+   padding:16px;
+ }
+ .episodes-group-title{
+   font-size:13px;
+   color:#999;
+   margin-bottom:12px;
+   font-weight:500;
+ }
+
+ /* 选集网格 - 腾讯视频风格 */
+ .episodes{
+   display:grid;
+   grid-template-columns:repeat(5,1fr);
+   gap:8px;
+ }
+ .ep{
+   aspect-ratio:1;
+   background:#1a1a1a;
+   border:1px solid #2a2a2a;
+   border-radius:4px;
+   display:flex;
+   align-items:center;
+   justify-content:center;
+   cursor:pointer;
+   transition:all 0.2s;
+   font-size:13px;
+   font-weight:500;
+   color:#999;
+ }
+ .ep:hover{
+   background:#ff6600;
+   color:#fff;
+   border-color:#ff6600;
+   transform:scale(1.05);
+ }
+ .ep.active{
+   background:#ff6600;
+   color:#fff;
+   border-color:#ff6600;
+   font-weight:600;
+ }
+
+ /* 加载更多按钮 */
+ .load-more{
+   text-align:center;
+   padding:16px;
+ }
+ .load-more button{
+   background:#1a1a1a;
+   border:1px solid #333;
+   color:#999;
+   padding:10px 20px;
+   border-radius:6px;
+   cursor:pointer;
+   font-size:13px;
+   transition:all 0.2s;
+ }
+ .load-more button:hover{
+   background:#222;
+   color:#fff;
+   border-color:#555;
  }
 
  /* 关闭按钮 */
  .close{
    position:fixed;
-   top:24px;
-   right:24px;
-   width:48px;
-   height:48px;
+   top:16px;
+   right:16px;
+   width:40px;
+   height:40px;
    border-radius:50%;
-   background:rgba(26,26,26,0.95);
-   backdrop-filter:blur(20px);
-   border:1px solid rgba(255,255,255,0.1);
-   color:var(--text-primary);
-   font-size:24px;
+   background:rgba(0,0,0,0.8);
+   border:1px solid #333;
+   color:#fff;
+   font-size:20px;
    cursor:pointer;
    display:flex;
    align-items:center;
    justify-content:center;
    z-index:10000;
-   transition:var(--transition);
-   box-shadow:var(--shadow-lg);
+   transition:all 0.2s;
  }
  .close:hover{
-   background:linear-gradient(135deg,var(--accent-primary),var(--accent-secondary));
-   transform:rotate(90deg);
-   box-shadow:0 8px 24px rgba(99,102,241,0.4);
+   background:#ff6600;
+   border-color:#ff6600;
+   transform:scale(1.1);
  }
 
- /* 视频播放器 */
- video{
-   width:100%;
-   max-height:70vh;
-   background:#000;
-   border-radius:var(--radius-lg);
-   margin:16px 0;
-   box-shadow:var(--shadow-xl);
-   border:1px solid rgba(255,255,255,0.08);
- }
-
- /* 选集网格 */
- .episodes{
-   display:grid;
-   grid-template-columns:repeat(auto-fill,minmax(90px,1fr));
-   gap:12px;
-   margin-top:16px;
- }
- .ep{
-   background:rgba(255,255,255,0.05);
-   backdrop-filter:blur(10px);
-   padding:12px;
-   border-radius:var(--radius-md);
-   text-align:center;
-   cursor:pointer;
-   border:1px solid rgba(255,255,255,0.08);
-   transition:var(--transition);
-   font-size:14px;
-   font-weight:500;
-   color:var(--text-primary);
- }
- .ep:hover{
-   background:linear-gradient(135deg,var(--accent-primary),var(--accent-secondary));
-   border-color:transparent;
-   transform:translateY(-2px);
-   box-shadow:0 6px 20px rgba(99,102,241,0.3);
- }
- .ep.loading{
-   opacity:0.5;
-   cursor:wait;
-   animation:pulse 1.5s ease-in-out infinite;
- }
- @keyframes pulse{
-   0%,100%{opacity:0.5}
-   50%{opacity:0.8}
- }
- .ep-loading{
-   color:var(--text-secondary);
-   padding:24px;
-   text-align:center;
-   font-size:14px;
-   display:flex;
-   align-items:center;
-   justify-content:center;
-   gap:12px;
- }
- .spinner{
-   display:inline-block;
-   width:20px;
-   height:20px;
-   border:3px solid rgba(99,102,241,0.2);
-   border-top-color:var(--accent-primary);
-   border-radius:50%;
-   animation:spin 0.8s linear infinite;
- }
- @keyframes spin{
-   to{transform:rotate(360deg)}
- }
- .load-more{
-   text-align:center;
-   padding:24px;
- }
-
- /* 响应式设计 */
+ /* 响应式设计 - 移动端 */
  @media(max-width:768px){
    .grid{
      grid-template-columns:repeat(auto-fill,minmax(140px,1fr));
      gap:16px;
      padding:20px 16px;
    }
-   .dhead{
-     flex-direction:column;
-     padding:24px 20px;
-   }
-   .dhead img{
-     width:160px;
-     height:240px;
-     margin:0 auto;
-   }
-   .dinfo h2{
-     font-size:24px;
+
+   /* Header改为Grid布局 */
+   header{
+     display:grid;
+     grid-template-columns:auto 1fr auto;
+     grid-template-rows:auto auto;
+     gap:12px;
+     padding:12px 16px;
    }
    h1{
-     font-size:20px;
+     grid-column:1;
+     grid-row:1;
+     font-size:16px;
    }
-   header{
+   input[type=text]{
+     grid-column:2;
+     grid-row:1;
+     min-width:0;
+     font-size:13px;
+   }
+   header button{
+     grid-column:3;
+     grid-row:1;
+     padding:8px 16px;
+     font-size:13px;
+   }
+
+   /* 分类导航横向滚动 */
+   .cats{
+     grid-column:1/-1;
+     grid-row:2;
+     display:flex !important;
+     flex-wrap:nowrap;
+     overflow-x:auto;
+     gap:8px;
+     padding:4px 0;
+     -webkit-overflow-scrolling:touch;
+   }
+   .cats a{
+     flex-shrink:0;
+     font-size:13px;
+     padding:6px 12px;
+   }
+
+   /* 移动端播放页：上下布局 */
+   .detail-layout{
+     flex-direction:column;
+     height:auto;
+   }
+   .player-section{
+     height:auto;
+     flex:none;
+   }
+   .episodes-section{
+     width:100%;
+     border-left:none;
+     border-top:1px solid #222;
+     max-height:60vh;
+   }
+   /* 移除简介和播放源之间的空白 */
+   .player-info{
+     padding:8px 16px;
+   }
+   .player-info h2{
+     font-size:16px;
+     margin:0;
+   }
+   .source-tabs{
      padding:12px 16px;
+   }
+   .episodes-group{
+     padding:12px;
+   }
+   .episodes{
+     grid-template-columns:repeat(4,1fr);
+   }
+   .close{
+     top:12px;
+     right:12px;
+     width:36px;
+     height:36px;
+     font-size:18px;
    }
  }
 
@@ -516,7 +583,7 @@ INDEX_HTML = r"""
  }
 </style></head><body>
 <header>
-  <h1>大师兄影视</h1>
+  <h1>钱大力影视</h1>
   <div class="cats" id="cats"></div>
   <span style="flex:1"></span>
   <input type="text" id="q" placeholder="搜索片名…" onkeydown="if(event.key==='Enter')doSearch()">
@@ -545,6 +612,7 @@ INDEX_HTML = r"""
  let curDetail = null;
  let episodeCache = {}; // 存储每部影视的剧集
  const preResolvedUrls = new Map(); // 预解析缓存
+ let playbackTimeoutId = null; // 播放超时定时器
 
  // ============ 初始化 ============
  async function init() {
@@ -629,12 +697,21 @@ INDEX_HTML = r"""
  function showDetailSkeleton(id) {
    // 快速显示骨架屏
    const html = `
-     <div class="dhead">
-       <div style="width:120px;height:160px;background:#1a1a1a;border-radius:8px;flex-shrink:0;animation:pulse 1.5s infinite"></div>
-       <div class="dinfo">
-         <div style="height:24px;background:#222;border-radius:4px;width:60%;margin-bottom:12px;animation:pulse 1.5s infinite"></div>
-         <div style="height:16px;background:#222;border-radius:4px;margin-bottom:8px;width:40%;animation:pulse 1.5s infinite"></div>
-         <div style="height:16px;background:#222;border-radius:4px;margin-bottom:8px;width:50%;animation:pulse 1.5s infinite"></div>
+     <div class="detail-layout">
+       <div class="player-section">
+         <div class="video-container" style="background:#0a0a0a;animation:pulse 1.5s infinite"></div>
+         <div class="player-info">
+           <div style="height:20px;background:#222;border-radius:4px;width:40%;margin-bottom:8px;animation:pulse 1.5s infinite"></div>
+           <div style="height:14px;background:#1a1a1a;border-radius:4px;width:80%;animation:pulse 1.5s infinite"></div>
+         </div>
+       </div>
+       <div class="episodes-section">
+         <div class="source-tabs">
+           <div style="height:36px;background:#1a1a1a;border-radius:4px;animation:pulse 1.5s infinite"></div>
+         </div>
+         <div class="episodes-container" style="padding:16px;">
+           <div style="height:200px;background:#0f0f0f;border-radius:4px;animation:pulse 1.5s infinite"></div>
+         </div>
        </div>
      </div>
      <style>
@@ -652,81 +729,93 @@ INDEX_HTML = r"""
    const v = r.data.vod_info;
    const players = v.vod_url_with_player || [];
 
+   // 播放源标签
+   const sourceTabs = players.map((p, i) =>
+     `<div class="source-tab ${i === 0 ? 'active' : ''}" onclick="switchSource(${i})">${p.name}</div>`
+   ).join("");
+
    let html = `
-     <div class="dhead">
-       <img src="${v.vod_pic}" alt="${v.vod_name}" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22120%22 height=%22160%22%3E%3Crect fill=%22%23222%22 width=%22120%22 height=%22160%22/%3E%3C/svg%3E'">
-       <div class="dinfo">
-         <div>
+     <div class="detail-layout">
+       <!-- 左侧播放区 -->
+       <div class="player-section">
+         <div id="video-wrap" class="video-container">
+           <!-- 播放器占位 -->
+        </div>
+         <div class="player-info">
            <h2>${v.vod_name}</h2>
-           <p><strong>年代:</strong> ${v.vod_year || "未知"}</p>
-           <p><strong>地区:</strong> ${v.vod_area || "未知"}</p>
-           <p><strong>演员:</strong> ${(v.vod_actor?.substring(0, 60) || "暂无")}${v.vod_actor?.length > 60 ? "..." : ""}</p>
-         </div>
-         <div class="play-controls">
-           ${players.map((p, i) => `<button onclick="playSource(${i})" class="playbtn">▶ ${p.name}</button>`).join("")}
          </div>
        </div>
-     </div>
-     <div class="box">
-       <p style="color:#999;font-size:12px;line-height:1.6;margin:0">${(v.vod_content?.substring(0, 200) || "")}${v.vod_content?.length > 200 ? "..." : ""}</p>
-     </div>
-     <div class="dtabs">
-       <a class="on" onclick="showEpisodes(this)">选集</a>
-       <a onclick="showInfo(this)">详情</a>
-     </div>
-     <div id="epbox" class="box">
-       <div class="ep-loading"><div class="spinner"></div> 加载中...</div>
+
+       <!-- 右侧选集区 -->
+       <div class="episodes-section">
+         <div class="source-tabs">
+           <div class="source-tabs-title">播放源</div>
+           <div class="source-tabs-list">
+             ${sourceTabs}
+           </div>
+         </div>
+         <div class="episodes-container" id="epbox">
+           <!-- 选集列表 -->
+         </div>
+       </div>
      </div>
    `;
 
    document.getElementById("detail").innerHTML = html;
 
-   // 异步加载剧集
-   setTimeout(() => showEpisodes(document.querySelector(".dtabs a.on")), 100);
-
-   // 暂时禁用预解析，避免429错误
-   // preResolveStreams(players);
+   // 显示第一个播放源的选集
+   if (players.length > 0) {
+     showSourceEpisodes(0);
+   }
  }
 
- function showEpisodes(tab) {
-   document.querySelectorAll(".dtabs a").forEach(a => a.classList.remove("on"));
-   tab.classList.add("on");
+ // 切换播放源
+ function switchSource(sourceIndex) {
+   // 更新tab样式
+   document.querySelectorAll(".source-tab").forEach((tab, i) => {
+     tab.classList.toggle("active", i === sourceIndex);
+   });
 
+   // 显示选集
+   showSourceEpisodes(sourceIndex);
+ }
+
+ // 显示指定播放源的选集
+ function showSourceEpisodes(sourceIndex) {
    const v = curDetail.data.vod_info;
    const players = v.vod_url_with_player || [];
 
-   let html = "";
-   for (const player of players) {
-     const eps = player.url?.split("#").filter(Boolean) || [];  // 修复：改为 player.url
-     if (eps.length === 0) continue;
+   if (sourceIndex >= players.length) return;
 
-     const dispName = `${player.name} (${eps.length}集)`;
+   const player = players[sourceIndex];
+   const eps = player.url?.split("#").filter(Boolean) || [];
 
-     html += `<div style="margin-bottom:20px">
-       <div style="color:#ffd24a;font-weight:700;margin-bottom:8px;font-size:14px">${dispName}</div>
-       <div class="episodes" id="eps_${player.code}">`;
-
-     const pageSize = 30;
-     const pages = Math.ceil(eps.length / pageSize);
-
-     for (let i = 0; i < Math.min(pageSize, eps.length); i++) {
-       const ep = eps[i];
-       const epName = ep.split("$")[0] || `第${String(i+1).padStart(2, '0')}集`;
-       html += `<div class="ep" onclick="playEp(this,'${player.code}',${i})">${epName}</div>`;
-     }
-
-     if (pages > 1) {
-       html += `</div><div class="load-more"><button onclick="loadMoreEpisodes('${player.code}', 1, ${pages})">加载更多 (${eps.length}集)</button></div><div class="episodes" id="eps_more_${player.code}"></div>`;
-     } else {
-       html += "</div>";
-     }
-     html += "</div>";
+   if (eps.length === 0) {
+     document.getElementById("epbox").innerHTML = '<p style="color:#666;padding:32px;text-align:center;font-size:13px;">该播放源暂无剧集</p>';
+     return;
    }
 
-   if (!html) {
-     html = '<p style="color:#999;padding:20px;text-align:center">该影片暂无剧集信息</p>';
+   let html = `<div class="episodes-group">`;
+
+   const pageSize = 50;
+   const pages = Math.ceil(eps.length / pageSize);
+
+   // 显示第一页选集
+   html += `<div class="episodes" id="eps_${player.code}">`;
+   for (let i = 0; i < Math.min(pageSize, eps.length); i++) {
+     const ep = eps[i];
+     const epName = ep.split("$")[0] || `第${String(i+1).padStart(2, '0')}集`;
+     html += `<div class="ep" onclick="playEp(this,'${player.code}',${i})">${epName}</div>`;
+   }
+   html += `</div>`;
+
+   // 加载更多按钮
+   if (pages > 1) {
+     html += `<div class="load-more"><button onclick="loadMoreEpisodes('${player.code}', 1, ${pages})">加载更多 (共${eps.length}集)</button></div>`;
+     html += `<div class="episodes" id="eps_more_${player.code}"></div>`;
    }
 
+   html += `</div>`;
    document.getElementById("epbox").innerHTML = html;
  }
 
@@ -737,8 +826,8 @@ INDEX_HTML = r"""
    const player = v.vod_url_with_player.find(p => p.code === code);
    if (!player) return;
 
-   const eps = player.url?.split("#").filter(Boolean) || [];  // 修复：改为 player.url
-   const pageSize = 30;
+   const eps = player.url?.split("#").filter(Boolean) || [];
+   const pageSize = 50;  // 与 showSourceEpisodes 保持一致
    const start = page * pageSize;
    const end = Math.min(start + pageSize, eps.length);
 
@@ -764,21 +853,26 @@ INDEX_HTML = r"""
    const player = v.vod_url_with_player.find(p => p.code === code);
    if (!player) return;
 
-   if (elem) elem.classList.add("loading");
+   // 高亮选中的集数
+   document.querySelectorAll(".ep").forEach(ep => ep.classList.remove("active"));
+   if (elem) elem.classList.add("active");
 
    const cacheKey = `${code}_${idx}`;
    if (preResolvedUrls.has(cacheKey)) {
      playUrl(preResolvedUrls.get(cacheKey), player);
-     if (elem) elem.classList.remove("loading");
      return;
    }
 
-   const wrap = document.getElementById("epbox");
+   const wrap = document.getElementById("video-wrap");
+   if (!wrap) return;
 
-   // 显示加载提示
-   if (!wrap.querySelector("video")) {
-     wrap.insertAdjacentHTML("afterbegin", '<div class="ep-loading"><div class="spinner"></div> 解析中...</div>');
+   // 清除之前的超时定时器
+   if (playbackTimeoutId) {
+     clearTimeout(playbackTimeoutId);
+     playbackTimeoutId = null;
    }
+
+   // 不显示加载提示，保持黑屏
 
    try {
      const r = await fetch("/api/resolve", {
@@ -800,54 +894,108 @@ INDEX_HTML = r"""
        })
      }).then(r => r.json());
 
-     wrap.querySelector(".ep-loading")?.remove();
-
      if (r.url) {
        preResolvedUrls.set(cacheKey, r.url);
+
+       // 设置30秒超时检测
+       playbackTimeoutId = setTimeout(() => {
+         const videoWrap = document.getElementById("video-wrap");
+         if (videoWrap) {
+           videoWrap.innerHTML = `
+             <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:#ff6600;font-size:14px;text-align:center;padding:20px;">
+               <div style="font-size:48px;margin-bottom:16px;">⚠️</div>
+               <div style="font-size:16px;font-weight:600;margin-bottom:8px;">播放超时</div>
+               <div style="color:#999;font-size:13px;">该播放源可能存在问题，请尝试切换其他播放源</div>
+             </div>
+           `;
+         }
+       }, 30000);  // 30秒
+
        playUrl(r.url, player);
      } else {
        console.error("解析失败:", r);
        const errorMsg = r.error || '未知错误';
-       wrap.insertAdjacentHTML("afterbegin", `<p style="color:#f44;padding:12px;text-align:center;background:#2a2a2a;border-radius:8px;margin:12px 0">解析失败: ${errorMsg}</p>`);
-       setTimeout(() => wrap.querySelector('p[style*="color:#f44"]')?.remove(), 5000);
+       wrap.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#f44;font-size:14px;">解析失败: ${errorMsg}</div>`;
+       setTimeout(() => {
+         if (wrap.innerHTML.includes('解析失败')) wrap.innerHTML = '';
+       }, 5000);
      }
    } catch (e) {
      console.error("解析失败:", e);
-     wrap.querySelector(".ep-loading")?.remove();
-     wrap.insertAdjacentHTML("afterbegin", '<p style="color:#f44;padding:12px;text-align:center;background:#2a2a2a;border-radius:8px;margin:12px 0">网络错误，请重试</p>');
-     setTimeout(() => wrap.querySelector('p[style*="color:#f44"]')?.remove(), 5000);
+     wrap.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#f44;font-size:14px;">网络错误，请重试</div>';
+     setTimeout(() => {
+       if (wrap.innerHTML.includes('网络错误')) wrap.innerHTML = '';
+     }, 5000);
    }
-
-   if (elem) elem.classList.remove("loading");
  }
 
  function playUrl(url, player) {
-   const wrap = document.getElementById("epbox");
+   const wrap = document.getElementById("video-wrap");
+   if (!wrap) {
+     console.error("播放器容器不存在");
+     return;
+   }
 
-   // 移除所有旧的video元素，避免多个播放窗口
+   // 移除所有旧的video元素和加载提示
    wrap.querySelectorAll("video").forEach(v => {
      if (v.hls) v.hls.destroy();  // 销毁旧的HLS实例
      v.remove();
    });
+   wrap.querySelectorAll(".ep-loading, p").forEach(el => el.remove());
 
    const video = document.createElement("video");
    video.controls = true;
    video.autoplay = true;
-   video.style.width = "100%";
-   video.style.maxHeight = "70vh";
-   video.style.background = "#000";
-   video.style.borderRadius = "8px";
-   video.style.margin = "12px 0";
+   video.setAttribute("referrerpolicy", "no-referrer");
+
+   // 监听视频加载成功事件，清除超时定时器
+   video.addEventListener('canplay', () => {
+     if (playbackTimeoutId) {
+       clearTimeout(playbackTimeoutId);
+       playbackTimeoutId = null;
+       console.log('视频加载成功，已清除超时定时器');
+     }
+   }, { once: true });
+
+   // 监听视频播放事件（备用）
+   video.addEventListener('playing', () => {
+     if (playbackTimeoutId) {
+       clearTimeout(playbackTimeoutId);
+       playbackTimeoutId = null;
+     }
+   }, { once: true });
 
    if (url.endsWith(".m3u8")) {
      // 修复：应该是 Hls 而不是 HLS
      if (typeof Hls !== 'undefined' && Hls.isSupported()) {
-       const hls = new Hls();
+       const hls = new Hls({
+         enableWorker: true,
+         debug: false,
+         xhrSetup: function(xhr, url) {
+           // 让浏览器使用video元素的referrerpolicy设置
+           // 不设置额外的Referer头
+         }
+       });
        hls.loadSource(url);
        hls.attachMedia(video);
        video.hls = hls;  // 保存引用以便后续销毁
        hls.on(Hls.Events.ERROR, (event, data) => {
          console.error('HLS错误:', data);
+         if (data.fatal) {
+           // 遇到致命错误，立即清除超时定时器并显示错误
+           if (playbackTimeoutId) {
+             clearTimeout(playbackTimeoutId);
+             playbackTimeoutId = null;
+           }
+           const errorMsg = data.details === 'manifestLoadError' ? '播放源无法访问' : '播放失败';
+           wrap.innerHTML = `
+             <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:#ff6600;font-size:14px;text-align:center;padding:20px;">
+               <div style="font-size:48px;margin-bottom:16px;">⚠️</div>
+               <div style="font-size:16px;font-weight:600;margin-bottom:8px;">播放错误</div>
+               <div style="color:#999;">该播放源可能存在问题，请尝试切换其他播放源</div>
+             </div>
+           `;
+         }
        });
      } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
        // Safari等浏览器原生支持HLS
@@ -859,7 +1007,7 @@ INDEX_HTML = r"""
      video.src = url;
    }
 
-   wrap.insertBefore(video, wrap.firstChild);
+   wrap.appendChild(video);
  }
 
  function preResolveStreams(players) {
@@ -1075,8 +1223,9 @@ def api_resolve():
         ep = episodes[episode_index]
         token = ep.split("$", 1)[1] if "$" in ep else ep
 
-        # 检查是否是直接可用的URL
-        if token.startswith("http://") or token.startswith("https://"):
+        # 检查是否是直接可用的视频URL（排除网页地址）
+        if (token.startswith("http://") or token.startswith("https://")) and \
+           (token.endswith((".mp4", ".m3u8", ".ts", ".flv", ".avi", ".mkv"))):
             return jsonify({"url": token, "type": "m3u8" if token.endswith(".m3u8") else "mp4", "via": "direct"})
 
         # 建立缓存键
