@@ -1,0 +1,19 @@
+name = "dsx-movie-api"
+main = "src/index.js"
+compatibility_date = "2024-12-07"
+
+# Workers配置
+workers_dev = true
+
+# 环境变量（部署时需要在CF Dashboard设置）
+[env.production]
+vars = { ENVIRONMENT = "production" }
+
+# 密钥配置（通过wrangler secret设置）
+# wrangler secret put AES_KEY
+# wrangler secret put DSX_API_BASE
+
+# 或通过vars直接设置（不推荐敏感信息）
+# [vars]
+# AES_KEY = "your-aes-key-hex"
+# DSX_API_BASE = "https://dsx-api.example.com"
