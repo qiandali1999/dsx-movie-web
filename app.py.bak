@@ -1,0 +1,200 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+大师兄影视 · 视频网页（Linux 部署）
+- 后端: Flask, 调 dsx_api.py 取片单/详情, 并调用 resolve_stream 给出可播直链
+- 前端: 分类 / 搜索 / 详情 / 内嵌 HLS 播放 (hls.js) + mp4 直链
+运行: BIND=0.0.0.0 PORT=8080 python app.py   (或 gunicorn -w4 -b0.0.0.0:8080 app:app)
+"""
+import os, json
+from flask import Flask, request, jsonify, render_template_string
+import dsx_api as dsx
+
+app = Flask(__name__)
+SEED = os.path.join(os.path.dirname(os.path.abspath(__file__)), "samples", "seed")
+
+
+def _seed(name):
+    try:
+        return json.load(open(os.path.join(SEED, name), encoding="utf-8"))
+    except Exception:
+        return None
+
+INDEX_HTML = r"""
+<!doctype html><html lang="zh"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>大师兄影视 · 网页版</title>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
+<style>
+ body{font-family:system-ui,-apple-system,"PingFang SC",sans-serif;margin:0;background:#111;color:#eee}
+ header{padding:14px 18px;background:#1b1b1b;position:sticky;top:0;z-index:9;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+ h1{font-size:18px;margin:0 12px 0 0;color:#ffd24a}
+ .cats a{color:#bbb;text-decoration:none;margin-right:10px;font-size:14px;cursor:pointer}
+ .cats a.on{color:#ffd24a;font-weight:700}
+ input[type=text]{padding:7px 10px;border-radius:6px;border:1px solid #333;background:#222;color:#eee;width:200px}
+ button{padding:7px 14px;border-radius:6px;border:0;background:#ffd24a;color:#111;font-weight:700;cursor:pointer}
+ .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px;padding:16px}
+ .card{background:#1b1b1b;border-radius:10px;overflow:hidden;cursor:pointer;transition:.15s}
+ .card:hover{transform:translateY(-3px);background:#242424}
+ .card img{width:100%;height:200px;object-fit:cover;display:block;background:#000}
+ .card .t{padding:7px 8px;font-size:13px;line-height:1.3}
+ .card .r{color:#ffd24a;font-size:12px}
+ .pager{display:flex;gap:10px;justify-content:center;padding:0 0 40px}
+ .muted{color:#888;font-size:13px;padding:0 18px}
+ .modal{position:fixed;inset:0;background:#000d;display:none;overflow:auto;padding:24px}
+ .modal.show{display:block}
+ .box{max-width:860px;margin:0 auto;background:#1b1b1b;border-radius:12px;padding:20px}
+ .box h2{margin:.2em 0}
+ .src{margin:10px 0;padding:10px;background:#111;border-radius:8px;display:flex;gap:8px;align-items:center;justify-content:space-between}
+ .src .name{color:#ffd24a;font-weight:700}
+ .src a{color:#8fd;word-break:break-all;font-size:12px}
+ .close{float:right;cursor:pointer;color:#f66;font-size:22px}
+ video{width:100%;max-height:70vh;background:#000;border-radius:8px;margin-top:10px}
+ pre{white-space:pre-wrap;word-break:break-all;font-size:11px;color:#aaa}
+ .playbtn{background:#3a3;color:#fff}
+</style></head><body>
+<header>
+  <h1>大师兄影视</h1>
+  <div class="cats" id="cats"></div>
+  <span style="flex:1"></span>
+  <input type="text" id="q" placeholder="搜索片名…" onkeydown="if(event.key==='Enter')doSearch()">
+  <button onclick="doSearch()">搜索</button>
+</header>
+<div class="muted" id="stat"></div>
+<div class="grid" id="grid"></div>
+<div class="pager" id="pager"></div>
+<div class="modal" id="modal"><div class="box" id="box"></div></div>
+<script>
+const CATS = {{ cats|tojson }};
+let curTid="1", curPg=1, mode="cat", curDetail=null;
+function renderCats(){const c=document.getElementById('cats');c.innerHTML='';
+ for(const [tid,name] of Object.entries(CATS)){const a=document.createElement('a');a.textContent=name;
+  if(mode==='cat'&&tid===curTid)a.className='on';a.onclick=()=>{mode='cat';curTid=tid;curPg=1;load();};c.appendChild(a);}}
+function card(v){const d=document.createElement('div');d.className='card';d.onclick=()=>detail(v.vod_id);
+ d.innerHTML=`<img loading=lazy src="${v.vod_pic||''}" onerror="this.style.opacity=.15"><div class=t>${v.vod_name||''}<div class=r>${v.vod_remarks||''}</div></div>`;return d;}
+async function load(){renderCats();document.getElementById('stat').textContent='加载中…';
+ const g=document.getElementById('grid');g.innerHTML='';
+ let url=mode==='search'?`/api/search?q=${encodeURIComponent(window._q||'')}&pg=${curPg}`:`/api/list?tid=${curTid}&pg=${curPg}`;
+ const j=await(await fetch(url)).json();
+ if(!j||j.code!==1){document.getElementById('stat').textContent='暂无数据 / 源不可达';return;}
+ document.getElementById('stat').textContent=`共 ${j.total||0} 条 · 第 ${j.page||1}/${j.pagecount||1} 页`;
+ (j.data||[]).forEach(v=>g.appendChild(card(v)));
+ const p=document.getElementById('pager');p.innerHTML='';
+ if((j.page||1)>1){const b=document.createElement('button');b.textContent='上一页';b.onclick=()=>{curPg--;load();};p.appendChild(b);}
+ if((j.page||1)<(j.pagecount||1)){const b=document.createElement('button');b.textContent='下一页';b.onclick=()=>{curPg++;load();};p.appendChild(b);}
+ window.scrollTo(0,0);}
+function doSearch(){window._q=document.getElementById('q').value.trim();if(!window._q)return;mode='search';curPg=1;load();}
+async function detail(id){const m=document.getElementById('modal'),box=document.getElementById('box');
+ box.innerHTML='加载中…';m.classList.add('show');
+ const j=await(await fetch(`/api/detail?id=${id}`)).json();curDetail=j;
+ const vi=(j&&j.data&&j.data.vod_info)||{};const players=(vi.vod_url_with_player)||[];
+ // 优先显示集数信息（从 vod_remarks 提取，如"36集"或"更新至13集/共15集"）
+ let episodeInfo = vi.vod_remarks || '未知';
+ let html=`<span class=close onclick="document.getElementById('modal').classList.remove('show')">×</span>
+  <h2>${vi.vod_name||''}</h2>
+  <div class=muted>${vi.vod_year||''} · ${vi.vod_area||''} · <strong>集数：${episodeInfo}</strong></div>
+  <p style="color:#bbb;font-size:13px">${(vi.vod_blurb||vi.vod_content||'').slice(0,240)}</p>
+  <div id=playerwrap></div>`;
+ // 显示可用的播放源（后端已预解析）
+ let availableSources = [];
+ players.forEach((pl,idx)=>{
+   if(pl.playUrl){availableSources.push(pl);} // 只显示已解析出URL的源
+ });
+ if(availableSources.length>0){
+   html+='<div class=muted style="margin:10px 0;font-size:12px">可用播放源：</div>';
+   availableSources.forEach((pl,idx)=>{
+     html+=`<div class=src style="display:flex;gap:8px;align-items:center">
+      <span class=name style="flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${pl.name||''}（${pl.code||''}）</span>
+      <button class=playbtn onclick="playDirect(${players.indexOf(pl)})" style="padding:5px 10px;white-space:nowrap">▶ 播放</button>
+     </div>`;
+   });
+ }else{
+   html+='<p class=muted>该片暂无可用播放源。</p>';
+ }
+ box.innerHTML=html;}
+async function playDirect(idx){const pl=curDetail.data.vod_info.vod_url_with_player[idx];
+ // 后端已预解析，直接使用 playUrl
+ if(!pl.playUrl){alert('该源无可用链接');return;}
+ const video=document.createElement('video');video.controls=true;video.autoplay=true;
+ const wrap=document.getElementById('playerwrap');wrap.innerHTML=`
+  <div style="margin-bottom:10px;font-size:12px;color:#aaa">
+   播放源：${pl.name}（${pl.code}） | 类型：${pl.playType} | via ${pl.playVia}
+  </div>`;
+ wrap.appendChild(video);
+ if(pl.playType==='m3u8'||pl.playUrl.includes('.m3u8')){
+   if(window.Hls&&Hls.isSupported()){const h=new Hls();h.loadSource(pl.playUrl);h.attachMedia(video);}
+   else{video.src=pl.playUrl;}
+ }else{video.src=pl.playUrl;}}
+load();
+</script></body></html>
+"""
+
+
+@app.route("/")
+def index():
+    return render_template_string(INDEX_HTML, cats=dsx.CATEGORIES)
+
+@app.route("/api/list")
+def api_list():
+    tid = request.args.get("tid", "1"); pg = int(request.args.get("pg", "1"))
+    j = dsx.video_list(tid, pg)
+    if not j and pg == 1:
+        j = _seed(f"list_{tid}.json")          # 离线回退
+    return jsonify(j or {"code": 0, "msg": "源不可达"})
+
+@app.route("/api/search")
+def api_search():
+    q = request.args.get("q", "").strip()
+    if not q: return jsonify({"code": 0, "msg": "empty"})
+    return jsonify(dsx.search(q, int(request.args.get("pg", "1"))) or {"code": 0, "msg": "源不可达"})
+
+@app.route("/api/detail")
+def api_detail():
+    vid = request.args.get("id")
+    if not vid: return jsonify({"code": 0, "msg": "no id"})
+    j = dsx.video_detail(vid)
+    if not j and str(vid) == "626773":
+        j = _seed("detail_626773.json")        # 离线回退
+
+    # 预解析所有播放源，后端自动选择可用的
+    if j and j.get("code") == 1 and j.get("data"):
+        vod_info = j["data"].get("vod_info", {})
+        players = vod_info.get("vod_url_with_player", [])
+
+        # 为每个播放源尝试解析，获取可用的直链
+        resolved_players = []
+        for idx, player in enumerate(players):
+            player_copy = dict(player)
+            try:
+                stream = dsx.resolve_stream(player)
+                if stream and stream.get("url"):
+                    # 后端已解析出可用的URL，附加到播放源信息中
+                    player_copy["playUrl"] = stream.get("url")
+                    player_copy["playType"] = stream.get("type", "m3u8")
+                    player_copy["playVia"] = stream.get("via", "unknown")
+                else:
+                    player_copy["playUrl"] = None  # 该源不可用
+            except Exception as e:
+                player_copy["playUrl"] = None  # 解析出错
+            resolved_players.append(player_copy)
+
+        vod_info["vod_url_with_player"] = resolved_players
+
+    return jsonify(j or {"code": 0, "msg": "源不可达"})
+
+@app.route("/api/resolve", methods=["POST"])
+def api_resolve():
+    body = request.get_json(force=True, silent=True) or {}
+    item = body.get("item") or {}
+    tok = body.get("token")
+    try:
+        r = dsx.resolve_stream(item, tok)
+    except Exception as e:
+        return jsonify({"error": str(e)})
+    return jsonify(r or {})
+
+
+if __name__ == "__main__":
+    host = os.environ.get("BIND", "0.0.0.0"); port = int(os.environ.get("PORT", "8080"))
+    print(f"[*] dsx web on http://{host}:{port}  key={dsx.aes_key().hex()}")
+    app.run(host=host, port=port, debug=False)

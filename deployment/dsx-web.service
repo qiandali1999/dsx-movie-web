@@ -1,0 +1,40 @@
+[Unit]
+Description=DSX Web - 大师兄影视 私人网站
+After=network.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/www/dsx_kit
+
+# 环境变量
+Environment="PATH=/www/dsx_kit/venv/bin"
+Environment="PYTHONUNBUFFERED=1"
+Environment="FLASK_ENV=production"
+Environment="BIND=0.0.0.0"
+Environment="PORT=8080"
+
+# 启动命令（轻量级配置：2 个工作进程即可，因为不走反代缓存）
+ExecStart=/www/dsx_kit/venv/bin/gunicorn \
+    --workers 2 \
+    --worker-class sync \
+    --bind 0.0.0.0:8080 \
+    --timeout 30 \
+    --access-logfile - \
+    --error-logfile - \
+    --log-level info \
+    app:app
+
+# 自动重启
+Restart=always
+RestartSec=5
+StartLimitInterval=60s
+StartLimitBurst=3
+
+# 资源限制
+LimitNOFILE=65535
+
+[Install]
+WantedBy=multi-user.target
+
