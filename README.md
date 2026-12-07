@@ -1,6 +1,11 @@
-# 大师兄影视 · 现代化Web版
+# 钱大力影视 · 现代化Web版
 
 🎬 一个现代化的影视网站，采用Netflix、Disney+风格的UI设计
+
+> **🎉 最新更新 (2024-12-07):**  
+> ✅ **所有11个播放源全部修复完成！** 通过页面级referrer policy和智能URL判断，成功解决防盗链问题。  
+> 🚀 **新增Linux一键安装脚本！** 支持Ubuntu/Debian/CentOS/RHEL，自动配置systemd服务。  
+> 📦 详细安装说明请查看 [INSTALL.md](INSTALL.md)
 
 ## ✨ 特性
 
@@ -24,28 +29,46 @@
 - **视频播放**: HLS.js
 - **API**: dsx_api（自定义影视数据接口）
 
-## 📦 安装运行
+## 📦 快速开始
 
-### 环境要求
-- Python 3.7+
+### 🚀 Linux一键安装（推荐）
+
+```bash
+# 下载并运行安装脚本
+wget https://raw.githubusercontent.com/qiandali1999/dsx-movie-web/ui-redesign/install.sh
+sudo bash install.sh
+```
+
+脚本会自动完成所有配置，安装后访问 `http://your-server-ip:8080`
+
+📖 **详细安装文档**: [INSTALL.md](INSTALL.md) - 包含完整的安装、配置、反向代理、常见问题等
+
+### 🛠️ 手动安装
+
+**环境要求**
+- Python 3.6+
 - pip
 
-### 安装依赖
+**快速启动**
 ```bash
-pip install -r requirements.txt
+# 克隆项目
+git clone -b ui-redesign https://github.com/qiandali1999/dsx-movie-web.git
+cd dsx-movie-web
+
+# 安装依赖
+pip install Flask cryptography
+
+# 启动服务
+python app.py
 ```
 
-### 启动服务
-```bash
-# 默认配置（localhost:8080）
-python app.py
+**访问网站**  
+打开浏览器访问：`http://localhost:8080`
 
-# 自定义配置
+**环境变量配置**
+```bash
 PORT=9999 BIND=0.0.0.0 python app.py
 ```
-
-### 访问网站
-打开浏览器访问：`http://localhost:8080`
 
 ## 🎨 UI设计亮点
 
@@ -85,6 +108,16 @@ PORT=9999 BIND=0.0.0.0 python app.py
 - 并发解析限制：3个
 
 ## 📝 开发日志
+
+### v2.1 - 播放源全面修复 (2024-12-07)
+- 🎉 **所有11个播放源全部可用** - 100%成功率
+- 🔧 **修复防盗链问题** - 添加页面级referrer policy
+- 🎯 **改进URL判断逻辑** - 正确处理网页地址和视频URL
+- 🧪 **新增诊断工具** - test_resolve.py可测试所有播放源
+- 📦 **Linux一键安装** - 支持Ubuntu/Debian/CentOS/RHEL
+- 📚 **完整文档** - INSTALL.md包含详细的安装和配置说明
+- 🛠️ **systemd服务** - 自动配置服务管理
+- 🌐 **反向代理配置** - 提供Nginx和Apache配置示例
 
 ### v2.0 - UI大改版 (2024-12-07)
 - 🎨 完全重写CSS，参考Netflix、Disney+设计
